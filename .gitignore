@@ -1,0 +1,60 @@
+# Environment files
+.env
+.env.local
+.env.*.local
+
+# Keys and secrets
+keys/*
+!keys/.gitkeep
+*.pem
+*.key
+*.crt
+*.p12
+
+# Data files
+data/*
+!data/.gitkeep
+!data/targets.txt.example
+!data/device-inventory.json.example
+!data/fw-rules.json.example
+!data/ssl-targets.txt
+!data/test-cves.json
+!data/device-inventory.json
+# Ignore generated test results
+data/nvd-api-test-results.json
+
+# Logs
+logs/*
+!logs/.gitkeep
+*.log
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+venv/
+env/
+ENV/
+.venv
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Docker
+docker-compose.override.yml
+
+# Temporary files
+*.tmp
+*.bak
+*.swp
+

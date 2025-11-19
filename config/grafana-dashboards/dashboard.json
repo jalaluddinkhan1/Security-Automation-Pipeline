@@ -1,0 +1,78 @@
+{
+  "dashboard": {
+    "title": "Security Automation War Room",
+    "tags": ["security", "automation"],
+    "timezone": "browser",
+    "schemaVersion": 38,
+    "version": 1,
+    "refresh": "30s",
+    "panels": [
+      {
+        "id": 1,
+        "title": "Active Critical CVEs",
+        "type": "stat",
+        "gridPos": {"h": 4, "w": 6, "x": 0, "y": 0},
+        "targets": [
+          {
+            "expr": "from(bucket: \"pipeline-metrics\") |> range(start: -1h) |> filter(fn: (r) => r[\"_measurement\"] == \"intel_gathering\") |> count()",
+            "refId": "A"
+          }
+        ],
+        "fieldConfig": {
+          "defaults": {
+            "color": {"mode": "thresholds"},
+            "thresholds": {
+              "mode": "absolute",
+              "steps": [
+                {"value": null, "color": "green"},
+                {"value": 10, "color": "yellow"},
+                {"value": 50, "color": "red"}
+              ]
+            }
+          }
+        }
+      },
+      {
+        "id": 2,
+        "title": "Devices at Risk",
+        "type": "graph",
+        "gridPos": {"h": 8, "w": 12, "x": 6, "y": 0},
+        "targets": [
+          {
+            "expr": "from(bucket: \"pipeline-metrics\") |> range(start: -1h) |> filter(fn: (r) => r[\"_measurement\"] == \"device_mapping\")",
+            "refId": "A"
+          }
+        ]
+      },
+      {
+        "id": 3,
+        "title": "Patch Execution Status",
+        "type": "piechart",
+        "gridPos": {"h": 8, "w": 6, "x": 0, "y": 4},
+        "targets": [
+          {
+            "expr": "from(bucket: \"pipeline-metrics\") |> range(start: -1h) |> filter(fn: (r) => r[\"_measurement\"] == \"patch_execution\")",
+            "refId": "A"
+          }
+        ]
+      },
+      {
+        "id": 4,
+        "title": "Pipeline Performance",
+        "type": "graph",
+        "gridPos": {"h": 8, "w": 12, "x": 6, "y": 8},
+        "targets": [
+          {
+            "expr": "from(bucket: \"pipeline-metrics\") |> range(start: -24h) |> filter(fn: (r) => r[\"_measurement\"] == \"pipeline_cycle\") |> aggregateWindow(every: 1h, fn: mean, createEmpty: false)",
+            "refId": "A"
+          }
+        ]
+      }
+    ],
+    "time": {
+      "from": "now-6h",
+      "to": "now"
+    }
+  }
+}
+

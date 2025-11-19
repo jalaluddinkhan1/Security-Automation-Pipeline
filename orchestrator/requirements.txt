@@ -1,0 +1,38 @@
+# Core dependencies
+kafka-python==2.0.2
+elasticsearch==8.11.0
+neo4j==5.15.0
+requests==2.31.0
+paramiko==3.4.0
+schedule==1.2.0
+python-dotenv==1.0.0
+influxdb-client==1.38.0
+tenacity==8.2.3
+
+# Data processing and ML (optional - for future ML features)
+numpy==1.26.3
+scikit-learn==1.3.2
+networkx==3.2.1
+
+# Security and automation
+pymisp==2.4.183
+ansible==9.1.0
+ansible-core==2.15.5
+pyyaml==6.0.1
+jinja2==3.1.2
+cryptography==41.0.7
+pydantic==2.5.3
+
+# Parsing and web scraping
+feedparser==6.0.10
+beautifulsoup4==4.12.2
+lxml==4.9.3
+
+# SSL/TLS and network tools
+sslyze==5.1.4
+pan-python==1.9.0
+ncclient==0.6.13
+
+# Containerization
+docker==7.0.0
+

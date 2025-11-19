@@ -1,0 +1,7 @@
+# SSL/TLS Audit Targets
+# Add domains or IPs to audit
+example.com
+github.com
+google.com
+8.8.8.8:443
+

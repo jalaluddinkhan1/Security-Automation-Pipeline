@@ -1,0 +1,39 @@
+[
+  {
+    "cve_id": "CVE-2024-3400",
+    "published": "2024-04-10T00:00:00Z",
+    "last_modified": "2024-04-10T00:00:00Z",
+    "description": "Palo Alto Networks PAN-OS Command Injection Vulnerability",
+    "cvss_score": 10.0,
+    "cvss_severity": "CRITICAL",
+    "vendor": "paloalto",
+    "product": "panos",
+    "exploit_available": true,
+    "timestamp": "2024-05-20T00:00:00Z"
+  },
+  {
+    "cve_id": "CVE-2024-20353",
+    "published": "2024-03-27T00:00:00Z",
+    "last_modified": "2024-03-27T00:00:00Z",
+    "description": "Cisco ASA and FTD Software Denial of Service Vulnerability",
+    "cvss_score": 7.5,
+    "cvss_severity": "HIGH",
+    "vendor": "cisco",
+    "product": "asa",
+    "exploit_available": false,
+    "timestamp": "2024-05-20T00:00:00Z"
+  },
+  {
+    "cve_id": "CVE-2024-0727",
+    "published": "2024-01-16T00:00:00Z",
+    "last_modified": "2024-01-16T00:00:00Z",
+    "description": "OpenSSL Denial of Service Vulnerability",
+    "cvss_score": 7.8,
+    "cvss_severity": "HIGH",
+    "vendor": "ubuntu",
+    "product": "openssl",
+    "exploit_available": true,
+    "timestamp": "2024-05-20T00:00:00Z"
+  }
+]
+

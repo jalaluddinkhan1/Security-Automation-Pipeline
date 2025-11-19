@@ -1,0 +1,32 @@
+﻿[
+  {
+    "id": "d1",
+    "hostname": "firewall01",
+    "ip": "192.168.1.1",
+    "vendor": "cisco",
+    "product": "asa",
+    "version": "9.18.4",
+    "os": "ASA",
+    "type": "firewall"
+  },
+  {
+    "id": "d2",
+    "hostname": "switch01",
+    "ip": "192.168.1.2",
+    "vendor": "paloalto",
+    "product": "panos",
+    "version": "10.2.5",
+    "os": "PAN-OS",
+    "type": "firewall"
+  },
+  {
+    "id": "d3",
+    "hostname": "webserver01",
+    "ip": "192.168.1.10",
+    "vendor": "ubuntu",
+    "product": "openssl",
+    "version": "3.0.2",
+    "os": "Ubuntu 22.04",
+    "type": "server"
+  }
+]

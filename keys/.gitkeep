@@ -1,0 +1,4 @@
+# This directory stores SSH keys for device access
+# Add your SSH private keys here for Ansible patching
+# DO NOT commit actual keys to version control
+

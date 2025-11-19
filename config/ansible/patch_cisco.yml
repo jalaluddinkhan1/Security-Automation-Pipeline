@@ -1,0 +1,77 @@
+---
+# Ansible Playbook for Cisco ASA/ASAv Patching
+- name: Patch Cisco ASA Device
+  hosts: cisco_asa
+  gather_facts: no
+  vars:
+    patch_version: "{{ patch_version | default('latest') }}"
+    patch_file: "{{ patch_file | default('') }}"
+    backup_config: true
+  
+  tasks:
+    - name: Backup running configuration
+      cisco.asa.asa_command:
+        commands:
+          - "copy running-config tftp://{{ tftp_server }}/{{ inventory_hostname }}_backup_{{ ansible_date_time.epoch }}.cfg"
+        provider:
+          host: "{{ ansible_host }}"
+          username: "{{ ansible_user }}"
+          password: "{{ ansible_password }}"
+          authorize: yes
+          auth_pass: "{{ ansible_become_password }}"
+      when: backup_config
+
+    - name: Download patch image
+      cisco.asa.asa_command:
+        commands:
+          - "copy {{ patch_file }} disk0:/{{ patch_file | basename }}"
+        provider:
+          host: "{{ ansible_host }}"
+          username: "{{ ansible_user }}"
+          password: "{{ ansible_password }}"
+          authorize: yes
+          auth_pass: "{{ ansible_become_password }}"
+      when: patch_file is defined and patch_file != ""
+
+    - name: Verify patch file exists
+      cisco.asa.asa_command:
+        commands:
+          - "dir disk0:/{{ patch_file | basename }}"
+        provider:
+          host: "{{ ansible_host }}"
+          username: "{{ ansible_user }}"
+          password: "{{ ansible_password }}"
+          authorize: yes
+          auth_pass: "{{ ansible_become_password }}"
+      register: patch_verify
+      when: patch_file is defined and patch_file != ""
+
+    - name: Install patch
+      cisco.asa.asa_command:
+        commands:
+          - "boot system disk0:/{{ patch_file | basename }}"
+          - "write memory"
+        provider:
+          host: "{{ ansible_host }}"
+          username: "{{ ansible_user }}"
+          password: "{{ ansible_password }}"
+          authorize: yes
+          auth_pass: "{{ ansible_become_password }}"
+      when: patch_verify is defined and patch_verify.changed == false
+
+    - name: Verify patch installation
+      cisco.asa.asa_command:
+        commands:
+          - "show version | include Version"
+        provider:
+          host: "{{ ansible_host }}"
+          username: "{{ ansible_user }}"
+          password: "{{ ansible_password }}"
+          authorize: yes
+          auth_pass: "{{ ansible_become_password }}"
+      register: version_check
+
+    - name: Display patch status
+      debug:
+        msg: "Patch installation completed. Version: {{ version_check.stdout_lines }}"
+

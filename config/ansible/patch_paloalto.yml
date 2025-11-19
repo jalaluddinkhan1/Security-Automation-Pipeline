@@ -1,0 +1,64 @@
+---
+# Ansible Playbook for Palo Alto Networks Firewall Patching
+- name: Patch Palo Alto Firewall
+  hosts: paloalto_firewalls
+  gather_facts: no
+  vars:
+    panos_version: "{{ panos_version | default('latest') }}"
+    api_key: "{{ panos_api_key }}"
+    validate_certificates: false
+  
+  tasks:
+    - name: Get current PAN-OS version
+      panos_get_software:
+        provider:
+          ip_address: "{{ ansible_host }}"
+          api_key: "{{ api_key }}"
+      register: current_version
+
+    - name: Check for available updates
+      panos_check:
+        provider:
+          ip_address: "{{ ansible_host }}"
+          api_key: "{{ api_key }}"
+      register: updates_check
+
+    - name: Download PAN-OS software
+      panos_get_software:
+        provider:
+          ip_address: "{{ ansible_host }}"
+          api_key: "{{ api_key }}"
+        target_version: "{{ panos_version }}"
+      when: panos_version != 'latest'
+
+    - name: Install PAN-OS update
+      panos_software:
+        provider:
+          ip_address: "{{ ansible_host }}"
+          api_key: "{{ api_key }}"
+        target_version: "{{ panos_version }}"
+        validate_certificates: "{{ validate_certificates }}"
+      register: install_result
+
+    - name: Commit configuration
+      panos_commit:
+        provider:
+          ip_address: "{{ ansible_host }}"
+          api_key: "{{ api_key }}"
+        description: "PAN-OS update to {{ panos_version }}"
+      when: install_result.changed
+
+    - name: Verify PAN-OS version
+      panos_get_software:
+        provider:
+          ip_address: "{{ ansible_host }}"
+          api_key: "{{ api_key }}"
+      register: final_version
+
+    - name: Display update status
+      debug:
+        msg: |
+          PAN-OS update completed
+          Previous version: {{ current_version.version | default('unknown') }}
+          Current version: {{ final_version.version | default('unknown') }}
+

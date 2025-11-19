@@ -1,0 +1,7 @@
+[
+  {"id": 1, "action": "allow", "hits": 15000, "source": "10.0.0.0/8", "cpu_cycles": 100},
+  {"id": 2, "action": "deny", "hits": 0, "source": "192.168.1.0/24", "cpu_cycles": 50},
+  {"id": 3, "action": "allow", "hits": 8200, "source": "any", "cpu_cycles": 200},
+  {"id": 4, "action": "allow", "hits": 0, "source": "172.16.0.0/12", "cpu_cycles": 75}
+]
+

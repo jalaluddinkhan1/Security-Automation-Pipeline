@@ -1,0 +1,98 @@
+---
+# Ansible Playbook for Linux System Patching
+- name: Patch Linux Systems
+  hosts: linux_hosts
+  become: yes
+  vars:
+    update_packages: "{{ update_packages | default([]) }}"
+    security_updates_only: "{{ security_updates_only | default(true) }}"
+    reboot_required: false
+  
+  tasks:
+    - name: Detect OS family
+      setup:
+        gather_subset:
+          - distribution
+      register: os_facts
+
+    - name: Update package cache (Ubuntu/Debian)
+      apt:
+        update_cache: yes
+        cache_valid_time: 3600
+      when: ansible_os_family == "Debian"
+
+    - name: Update package cache (RHEL/CentOS)
+      yum:
+        update_cache: yes
+      when: ansible_os_family == "RedHat"
+
+    - name: Check for security updates (Ubuntu/Debian)
+      command: apt list --upgradable 2>/dev/null | grep -i security
+      register: security_updates
+      changed_when: false
+      when: ansible_os_family == "Debian" and security_updates_only
+
+    - name: Check for security updates (RHEL/CentOS)
+      yum:
+        list: updates
+        security: yes
+      register: security_updates
+      changed_when: false
+      when: ansible_os_family == "RedHat" and security_updates_only
+
+    - name: Install security updates (Ubuntu/Debian)
+      apt:
+        name: "{{ update_packages | default('*') }}"
+        state: latest
+        upgrade: dist
+        autoremove: yes
+        autoclean: yes
+      when: 
+        - ansible_os_family == "Debian"
+        - security_updates is defined
+        - security_updates.stdout_lines | length > 0 or update_packages | length > 0
+      register: apt_result
+
+    - name: Install security updates (RHEL/CentOS)
+      yum:
+        name: "{{ update_packages | default('*') }}"
+        state: latest
+        security: "{{ security_updates_only }}"
+        exclude: kernel*
+      when:
+        - ansible_os_family == "RedHat"
+        - security_updates.results | default([]) | length > 0 or update_packages | length > 0
+      register: yum_result
+
+    - name: Check if reboot required (Ubuntu/Debian)
+      stat:
+        path: /var/run/reboot-required
+      register: reboot_required_file
+      when: ansible_os_family == "Debian"
+
+    - name: Check if reboot required (RHEL/CentOS)
+      command: needs-restarting -r
+      register: reboot_check
+      failed_when: false
+      changed_when: false
+      when: ansible_os_family == "RedHat"
+
+    - name: Reboot system if required
+      reboot:
+        msg: "Security patch applied - rebooting"
+        reboot_timeout: 600
+      when: 
+        - (reboot_required_file.stat.exists | default(false)) or (reboot_check.rc | default(1) != 0)
+        - reboot_required | default(false)
+
+    - name: Verify patch installation
+      package_facts:
+      register: package_facts
+
+    - name: Display patch summary
+      debug:
+        msg: |
+          Patching completed for {{ ansible_hostname }}
+          OS: {{ ansible_distribution }} {{ ansible_distribution_version }}
+          Updated packages: {{ apt_result.changed | default(yum_result.changed | default([])) }}
+
